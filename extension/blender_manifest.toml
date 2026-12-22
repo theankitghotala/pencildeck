@@ -16,4 +16,4 @@ blender_version_min = "5.2.0"
 license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]
-files = "Exchange commands with the optional PencilDeck Float panel through a small file in the temp folder"
+files = "Talk to the optional PencilDeck Float panel via a temp file"

@@ -4,5 +4,20 @@ All notable changes to PencilDeck. Versions follow MAJOR.MINOR.PATCH: a fix rais
 
 ## Unreleased
 
-- New name: PencilDeck (the project started as "Blender Touch Keys").
-- Starting point: the Touch Keys add-on 2.0.3 (now `extension/`) and its floating panel 2.2.4 (now `float/`).
+### Added
+- The PencilDeck tab in the 3D Viewport's sidebar (press N), with big touch-sized buttons:
+  - Main: Undo, Redo, playback and frame number, New and Copy drawing, the tools (Draw, Erase, Fill, Polyline, Trim, Pick colour, Interpolate, All tools), onion skin on or off, and the mode menu.
+  - Brush: Size and Opacity that always match Blender's own tool settings bar (metres for brushes whose Size Unit is Scene), Steady and Pressure.
+  - Timing: Hold -1 and +1, onion-skin frames, and Animate on 1s, 2s or 3s for New and Copy.
+  - Canvas: Fit, Flip, Turn left or right, Pan and Zoom, and Clean screen (hides every bar but this panel).
+  - Drawing options: Auto key, Draw behind, Join strokes, Multi-frame, Close gaps and Export MP4.
+- Export MP4 from the panel asks before it starts rendering.
+
+### Changed
+- New name: PencilDeck (the project started as "Blender Touch Keys"). Starting point: the Touch Keys add-on 2.0.3 (now `extension/`) and its floating panel 2.2.4 (now `float/`).
+- Operator names are now `pencildeck.*` (were `touchkeys.*`).
+- The mode menu opens clear of the sidebar and the tool bar too.
+- Tapping Pan or Zoom again turns it off.
+
+### Fixed
+- Clean screen now also hides the tool settings bar. Blender slid the bars away, and after the slide the tool settings bar came back.
