@@ -1227,6 +1227,43 @@ classes = (
 _HANDLERS = (("save_pre", "_on_save_pre"), ("save_post", "_on_save_post"), ("load_post", "_on_load_post"))
 
 
+# ---------------------------------------------------------------- finish shapes with a double tap
+
+# Shape tools (Polyline, Line, Arc, Curve, Box, Circle) keep every tap until you confirm, and
+# Blender confirms them only with Enter or the middle mouse button. PencilDeck adds a double tap,
+# the way Blender's own polyline gestures (Sculpt mode) finish. Add-ons may not add items to modal
+# key maps ("Modal key-maps not supported for add-on key-config"), so the item goes into the key
+# map preset in use, only while PencilDeck is on. It is never saved in the preferences.
+_FINISH_MAP = "Primitive Tool Modal Map"
+_finish_items = []
+
+
+def _finish_gesture_add():
+    kcs = bpy.context.window_manager.keyconfigs
+    conf = kcs.active
+    km = conf.keymaps.get(_FINISH_MAP) if conf is not None else None
+    if km is None:
+        return
+    for kmi in km.keymap_items:
+        if kmi.type == 'LEFTMOUSE' and kmi.value == 'DOUBLE_CLICK' and kmi.propvalue == 'CONFIRM':
+            return  # already there (from PencilDeck or the user's own key map)
+    _finish_items.append((km, km.keymap_items.new_modal("CONFIRM", 'LEFTMOUSE', 'DOUBLE_CLICK', any=True)))
+    kcs.update()
+
+
+def _finish_gesture_remove():
+    for km, kmi in _finish_items:
+        try:
+            km.keymap_items.remove(kmi)
+        except (ReferenceError, RuntimeError):
+            pass  # that key map preset is gone already
+    _finish_items.clear()
+    try:
+        bpy.context.window_manager.keyconfigs.update()
+    except Exception:
+        pass
+
+
 def register():
     for c in classes:
         bpy.utils.register_class(c)
@@ -1272,6 +1309,7 @@ def register():
     for step, mods in ((1, {}), (2, {"shift": True}), (3, {"ctrl": True})):
         add("pencildeck.new_frame", 'F23', step=step, copy=False, **mods)
         add("pencildeck.new_frame", 'F24', step=step, copy=True, **mods)
+    _finish_gesture_add()
 
 
 def unregister():
@@ -1279,6 +1317,7 @@ def unregister():
     for km, kmi in addon_keymaps:
         km.keymap_items.remove(kmi)
     addon_keymaps.clear()
+    _finish_gesture_remove()
     if _hint is not None:
         bpy.types.SpaceView3D.draw_handler_remove(_hint, 'WINDOW')
         _hint = None
