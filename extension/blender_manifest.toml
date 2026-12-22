@@ -1,0 +1,19 @@
+schema_version = "1.0.0"
+
+id = "pencildeck"
+version = "0.1.0"
+name = "PencilDeck"
+tagline = "Touch-first panel for drawing and animating with Grease Pencil"
+maintainer = "theankitghotala"
+type = "add-on"
+
+website = "https://github.com/theankitghotala/pencildeck"
+tags = ["Grease Pencil", "Animation", "User Interface"]
+
+# Tested with Blender 5.2 LTS. Lower this only after testing older versions.
+blender_version_min = "5.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Exchange commands with the optional PencilDeck Float panel through a small file in the temp folder"
