@@ -5,6 +5,10 @@ All notable changes to PencilDeck. Versions follow MAJOR.MINOR.PATCH: a fix rais
 ## Unreleased
 
 ### Added
+- Brush, Colour and Layers buttons at the top of the panel (in Draw mode). Each opens a pop-up that closes when you tap outside it:
+  - Brush: Blender's own brush picker, with every brush and a search.
+  - Colour: Colour or Material switch, a colour wheel, two colours to swap, Mix, and palettes. In Material mode it lists the object's materials.
+  - Layers: New, Copy, Delete, Up, Down and Merge down as big buttons, the layer list (show, lock, onion), and Opacity.
 - The PencilDeck tab in the 3D Viewport's sidebar (press N), with big touch-sized buttons:
   - Main: Undo, Redo, playback and frame number, New and Copy drawing, the tools (Draw, Erase, Fill, Polyline, Trim, Pick colour, Interpolate, All tools), onion skin on or off, and the mode menu.
   - Brush: Size and Opacity that always match Blender's own tool settings bar (metres for brushes whose Size Unit is Scene), Steady and Pressure.

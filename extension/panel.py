@@ -163,6 +163,8 @@ class PENCILDECK_PT_main(_Tab, bpy.types.Panel):
         row = _big(layout).row(align=True)
         row.operator("ed.undo", text="Undo", icon=_icon('LOOP_BACK'))
         row.operator("ed.redo", text="Redo", icon=_icon('LOOP_FORWARDS'))
+        if context.mode == 'PAINT_GREASE_PENCIL':
+            _popup_row(layout, context)
 
         col = _big(layout)
         row = _even(col, 5)  # five equal buttons across the whole width
@@ -301,6 +303,110 @@ class PENCILDECK_PT_options(_Tab, bpy.types.Panel):
         _big(layout).operator("pencildeck.export", text="Export MP4", icon=_icon('RENDER_ANIMATION'))
 
 
+# ---------------------------------------------------------------- pop-ups: Brush, Colour, Layers
+
+_BRUSH_SHELF = "VIEW3D_AST_brush_gpencil_paint"  # Blender's own brush picker for Draw mode
+
+
+def _popup_row(layout, context):
+    """Three big buttons; each opens a pop-up you close by tapping outside it."""
+    paint = context.tool_settings.gpencil_paint
+    brush = paint.brush if paint is not None else None
+    row = _even(_big(layout), 3)
+    preview = brush.preview.icon_id if brush is not None and brush.preview else 0
+    # Blender's brush picker. (Its own button, template_asset_shelf_popover, is a 6x6 tile outside headers.)
+    row.operator("wm.call_asset_shelf_popover", text=brush.name if brush is not None else "Brush",
+                 icon='NONE' if preview else _icon('BRUSH_DATA'), icon_value=preview).name = _BRUSH_SHELF
+    row.popover(panel="PENCILDECK_PT_colour", text="Colour", icon=_icon('COLOR'))
+    gp = _gp(context)
+    layer = gp.data.layers.active if gp is not None else None
+    row.popover(panel="PENCILDECK_PT_layers", text=layer.name if layer is not None else "Layers",
+                icon=_icon('OUTLINER_DATA_GP_LAYER'))
+
+
+class PENCILDECK_PT_colour(bpy.types.Panel):
+    """Pop-up: a colour wheel with two colours to swap and a palette, or the object's materials"""
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'HEADER'
+    bl_label = "Colour"
+    bl_ui_units_x = 13
+
+    @classmethod
+    def poll(cls, context):
+        paint = context.tool_settings.gpencil_paint
+        return context.mode == 'PAINT_GREASE_PENCIL' and paint is not None and paint.brush is not None
+
+    def draw(self, context):
+        # Same switches as Blender's own tool settings bar, so both always agree.
+        layout = self.layout
+        paint = context.tool_settings.gpencil_paint
+        brush = paint.brush
+        gs = brush.gpencil_settings
+        # A brush can keep its own choice (pin_draw_mode); then the switch belongs to the brush.
+        owner, prop = (gs, "brush_draw_mode") if gs.pin_draw_mode else (paint, "color_mode")
+        row = _big(layout).row(align=True)
+        row.prop_enum(owner, prop, 'VERTEXCOLOR', text="Colour", icon=_icon('VPAINT_HLT'))
+        row.prop_enum(owner, prop, 'MATERIAL', text="Material", icon=_icon('MATERIAL'))
+
+        if getattr(owner, prop) == 'VERTEXCOLOR':
+            layout.template_color_picker(brush, "color", value_slider=True)
+            row = _big(layout).row(align=True)
+            row.prop(brush, "color", text="")
+            row.prop(brush, "secondary_color", text="")
+            row.operator("paint.brush_colors_flip", text="", icon=_icon('FILE_REFRESH'))
+            if brush.gpencil_brush_type in {'DRAW', 'FILL'}:
+                _big(layout).prop(gs, "vertex_color_factor", text="Mix", slider=True)
+            layout.separator()
+            layout.template_ID(paint, "palette", new="palette.new")
+            if paint.palette is not None:
+                col = layout.column()
+                col.scale_y = TOUCH
+                col.template_palette(paint, "palette")
+        else:
+            ob = context.object
+            if gs.use_material_pin:
+                layout.label(text="This brush always uses its own material", icon=_icon('INFO'))
+            col = layout.column()
+            col.scale_y = 1.3
+            col.enabled = not gs.use_material_pin
+            col.template_list("GPENCIL_UL_matslots", "", ob, "material_slots", ob, "active_material_index", rows=6)
+            layout.label(text="Tap Colour above to paint with any colour", icon=_icon('INFO'))
+
+
+class PENCILDECK_PT_layers(bpy.types.Panel):
+    """Pop-up: the layer list with big buttons to add, copy, delete, move and merge"""
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'HEADER'
+    bl_label = "Layers"
+    bl_ui_units_x = 14
+
+    @classmethod
+    def poll(cls, context):
+        ob = context.object
+        return ob is not None and ob.type == 'GREASEPENCIL'
+
+    def draw(self, context):
+        layout = self.layout
+        layer = context.object.data.layers.active
+        grid = _even(_big(layout), 3)
+        grid.operator_context = 'EXEC_DEFAULT'  # no name question: Blender names it "Layer", "Layer.001"
+        grid.operator("grease_pencil.layer_add", text="New", icon=_icon('ADD'))
+        sub = grid.row(align=True)
+        sub.enabled = layer is not None
+        sub.operator("grease_pencil.layer_duplicate", text="Copy", icon=_icon('DUPLICATE'))
+        sub = grid.row(align=True)
+        sub.enabled = layer is not None
+        sub.operator("grease_pencil.layer_remove", text="Delete", icon=_icon('REMOVE'))
+        grid.operator("grease_pencil.layer_move", text="Up", icon=_icon('TRIA_UP')).direction = 'UP'
+        grid.operator("grease_pencil.layer_move", text="Down", icon=_icon('TRIA_DOWN')).direction = 'DOWN'
+        grid.operator("grease_pencil.layer_merge", text="Merge down", icon=_icon('AUTOMERGE_ON')).mode = 'ACTIVE'
+        col = layout.column()
+        col.scale_y = 1.3  # taller rows are easier to tap
+        col.template_grease_pencil_layer_tree()
+        if layer is not None:
+            _big(layout).prop(layer, "opacity", text="Opacity", slider=True)
+
+
 classes = (
     PENCILDECK_OT_cmd,
     PENCILDECK_OT_nav,
@@ -310,6 +416,8 @@ classes = (
     PENCILDECK_PT_timing,
     PENCILDECK_PT_canvas,
     PENCILDECK_PT_options,
+    PENCILDECK_PT_colour,
+    PENCILDECK_PT_layers,
 )
 
 
