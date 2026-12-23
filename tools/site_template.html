@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PencilDeck: touch panel for Grease Pencil in Blender</title>
+<meta name="description" content="Draw and animate in Blender with a pen or finger. Free Blender extension.">
+<style>
+  :root { --ink: #1d1d1f; --sub: #5f6368; --bg: #f6f6f8; --card: #fff; --line: #e3e3e8; --accent: #2f6fde; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 8px 0 8px; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 20px; color: var(--sub); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin: 20px 0; }
+  img { max-width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; margin: 12px 0; }
+  ol { padding-left: 22px; margin: 0 0 12px; }
+  li { margin: 4px 0; }
+  .drag { display: inline-block; padding: 16px 26px; border-radius: 14px; background: var(--accent); color: #fff;
+          font-weight: 600; font-size: 19px; text-decoration: none; cursor: grab; margin: 6px 0 10px; }
+  .button { display: inline-block; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--line);
+            background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; margin: 4px 8px 4px 0; }
+  code.url { display: block; padding: 12px 14px; background: #f0f2f7; border-radius: 10px; font-size: 15px;
+             overflow-wrap: anywhere; margin: 8px 0 12px; user-select: all; }
+  .note { color: var(--sub); font-size: 15px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  footer { text-align: center; color: var(--sub); font-size: 14px; margin-top: 32px; }
+  footer a, .card a:not(.drag):not(.button) { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <p class="note">Blender extension &middot; free &middot; version @@VERSION@@</p>
+  <h1>PencilDeck</h1>
+  <p class="lead">Draw and animate in Blender with a pen or a finger: big buttons, pop-ups for brushes,
+    colours and layers, and one tap to get ready to draw. Made for Grease Pencil and for tablets.</p>
+  <img src="images/setup.png" alt="PencilDeck in Blender: the panel next to a full canvas">
+
+  <section class="card">
+    <h2>Install (Blender @@BLENDER_MIN@@ or newer)</h2>
+    <p><b>Drag this button into Blender's window</b>, then click Install:</p>
+    <a class="drag" href="./@@ZIP@@?repository=.%2Findex.json&amp;blender_version_min=@@BLENDER_MIN@@">PencilDeck @@VERSION@@</a>
+    <p class="note">Blender also adds PencilDeck's update list, so new versions show up in Blender by themselves.
+      If Blender asks, allow online access.</p>
+    <p><b>Can't drag?</b> In Blender: Edit &rarr; Preferences &rarr; Get Extensions &rarr; Repositories (the small menu)
+      &rarr; + &rarr; Add Remote Repository. Paste this address, then search for PencilDeck and click Install:</p>
+    <code class="url">@@REPO_URL@@</code>
+    <p><b>Offline?</b> Download the file and use Install from Disk (no automatic updates):</p>
+    <a class="button" href="./@@ZIP@@">Download @@ZIP@@</a>
+  </section>
+
+  <section class="card">
+    <h2>First steps</h2>
+    <ol>
+      <li>The <b>PencilDeck</b> tab opens in the 3D Viewport's sidebar by itself the first time (press N if you closed it).</li>
+      <li>Tap <b>Set up for drawing</b>: a full canvas, Draw mode and the camera view in one tap.</li>
+      <li><b>Brush</b>, <b>Colour</b> and <b>Layers</b> open pop-ups. Tap outside to close them.</li>
+      <li>Shapes like Polyline, Line and Box: <b>double-tap</b> the canvas to finish them.</li>
+    </ol>
+    <img src="images/popups.png" alt="Brush, Colour and Layers pop-ups">
+    <p class="note">The &ldquo;?&rdquo; at the top of the panel opens a quick guide at any time.</p>
+  </section>
+
+  <section class="card">
+    <h2>PencilDeck Float (Windows, optional)</h2>
+    <p>A floating glass panel that sits outside Blender, with Enter, Esc, Ctrl, Shift, Alt, Tab and number keys.
+      Handy when Blender runs on a tablet screen (for example with SpaceDesk). It needs the PencilDeck extension in Blender.</p>
+    @@FLOAT_EXE_LINK@@
+    <a class="button" href="./@@FLOAT_AHK@@">Script for AutoHotkey v2 (.ahk)</a>
+    <p class="note">The .exe isn't signed, so Windows may warn about an unknown app: click More info &rarr; Run anyway.
+      Or use the script with <a href="https://www.autohotkey.com/">AutoHotkey v2</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>All versions</h2>
+    ${body}
+  </section>
+
+  <footer>
+    <p>Free and open source (GPL-3.0). Guide, source code and problem reports:
+      <a href="https://github.com/theankitghotala/pencildeck">github.com/theankitghotala/pencildeck</a></p>
+    <p>Built ${date}</p>
+  </footer>
+</main>
+</body>
+</html>

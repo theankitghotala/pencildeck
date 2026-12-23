@@ -9,3 +9,5 @@ dist/
 
 # Personal settings written by PencilDeck Float
 *.ini
+# AutoHotkey's compiler, downloaded next to the build script
+tools/ahk2exe/

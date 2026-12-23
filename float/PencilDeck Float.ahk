@@ -1,27 +1,38 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+;@Ahk2Exe-SetName PencilDeck Float
+;@Ahk2Exe-SetDescription PencilDeck Float: a touch key panel for Blender
+;@Ahk2Exe-SetVersion 0.1.0
+;@Ahk2Exe-SetCopyright GPL-3.0-or-later
+;@Ahk2Exe-SetOrigFilename PencilDeck Float.exe
 Persistent
 CoordMode("Mouse", "Screen")
 
 ; ====================================================================
-;  Blender Touch Keys 2.2.4  -  a glass key panel for Blender (AutoHotkey v2)
+;  PencilDeck Float 0.1.0  -  a glass key panel for Blender (AutoHotkey v2)
+;  Part of PencilDeck (https://github.com/theankitghotala/pencildeck).
+;  Before 0.1.0 it was called Blender Touch Keys (last version 2.2.4).
 ;
-;  Made for drawing in Blender on an iPad mirrored with SpaceDesk.
+;  Made for drawing in Blender on an iPad mirrored with SpaceDesk (Windows).
 ;  - Tapping the panel never takes focus away from Blender.
 ;  - Gear button: choose sections, icons only, size, see-through, theme.
-;  - Minus button: shrink to a small "Keys" tab. Tap the tab to open it.
+;  - Minus button: shrink to a small "Deck" tab. Tap the tab to open it.
 ;  - Drag the title to move the panel. It remembers where you put it.
 ;  - Pan, Zoom, Camera, Onion, the tools, brush size and New/Copy frame
-;    need the "Touch Keys Helper" add-on in Blender (it uses keys F13-F24).
-;  - Canvas, Timing, Drawing options and the side sliders talk to the add-on
-;    through a small command file; the add-on sends Blender's state back, so
+;    need the PencilDeck extension in Blender (it listens for keys F13-F24
+;    while this panel is open).
+;  - Canvas, Timing, Drawing options and the side sliders talk to PencilDeck
+;    through a small command file; PencilDeck sends Blender's state back, so
 ;    switches light up. The dot next to the title is green while that works.
+;  - Settings live in %APPDATA%\PencilDeck\PencilDeck Float.ini.
 ;  - Laptop keyboard: Ctrl+Alt+K shows or hides the panel.
 ; ====================================================================
 
-APP          := "Blender Touch Keys"
-INI          := A_ScriptDir "\Blender Touch Keys.ini"
-LNK          := A_Startup "\Blender Touch Keys.lnk"
+APP          := "PencilDeck Float"
+APP_DIR      := A_AppData "\PencilDeck"
+INI          := APP_DIR "\PencilDeck Float.ini"
+LNK          := A_Startup "\PencilDeck Float.lnk"
+MoveFromTouchKeys()
 BLENDER      := "ahk_exe blender.exe"
 BLENDER_MAIN := "ahk_class GHOST_WindowClass ahk_exe blender.exe"
 ACCENT       := 0xFF0A84FF
@@ -45,7 +56,7 @@ if (IniRead(INI, "settings", "pointerBack", "") != "")
 ; Icons: "g:" + Segoe Fluent Icons glyph, "t:" + text, "c:" + drawn shape.
 ; Actions: "send:" + AutoHotkey keys (^ Ctrl, + Shift, ! Alt), "hold:" sticky key,
 ;          "nav:" pan/zoom mode, "frame:" new/copy frame, "esc", "scrub",
-;          "cmd:" a command for the add-on (written to the command file).
+;          "cmd:" a command for PencilDeck in Blender (written to the command file).
 Btn := Map()
 AddBtn("undo",      Gl(0xE7A7), "Undo",   "send:^z", "", true)
 AddBtn("redo",      Gl(0xE7A6), "Redo",   "send:^+z", "", true)
@@ -170,7 +181,7 @@ BS        := Map()     ; Blender's state, sent by the add-on (WM_COPYDATA)
 BS_raw    := ""
 linkTick  := 0         ; when the add-on last talked to us
 linkShown := -1
-CMD_DIR   := A_Temp "\BlenderTouchKeys"
+CMD_DIR   := A_Temp "\PencilDeck"
 CMD_FILE  := CMD_DIR "\cmd.txt"
 try DirCreate(CMD_DIR)
 sideX     := IniRead(INI, "sliders", "x", "")
@@ -216,6 +227,8 @@ else
     DefaultPos()
 
 A_IconTip := APP
+if FileExist(A_ScriptDir "\PencilDeck Float.ico")
+    try TraySetIcon(A_ScriptDir "\PencilDeck Float.ico")
 A_TrayMenu.Delete()
 A_TrayMenu.Add("Show / hide panel  (Ctrl+Alt+K)", (*) => ToggleWanted())
 A_TrayMenu.Add("Customize...", (*) => OpenSettings())
@@ -408,14 +421,14 @@ IsActive(b) {
     return false
 }
 
-; Commands for the add-on go into a small file it checks 20 times a second.
+; Commands for PencilDeck go into a small file it checks 20 times a second.
 SendCmd(c) {
     try FileAppend(c "`n", CMD_FILE, "UTF-8-RAW")
 }
 
 LinkAlive() => (linkTick && A_TickCount - linkTick < 3000) ? 1 : 0
 
-; The add-on sends "key=value;key=value" with Blender's state.
+; PencilDeck sends "key=value;key=value" with Blender's state.
 OnCopyData(wParam, lParam, msg, hwnd) {
     global BS_raw, linkTick
     if (NumGet(lParam, 0, "UPtr") != 0x544B)
@@ -713,6 +726,28 @@ WorkAreaAt(x, y, &l, &t, &r, &b) {
     MonitorGetWorkArea(MonitorGetPrimary(), &l, &t, &r, &b)
 }
 
+; PencilDeck Float replaces Blender Touch Keys. The first time it starts, it takes over the old
+; panel's settings and its "Start with Windows" shortcut, and closes the old panel if it is running.
+MoveFromTouchKeys() {
+    try DirCreate(APP_DIR)
+    old := A_ScriptDir "\Blender Touch Keys.ini"
+    if (!FileExist(INI) && FileExist(old))
+        try FileCopy(old, INI)
+    oldLnk := A_Startup "\Blender Touch Keys.lnk"
+    if FileExist(oldLnk) {
+        try FileDelete(oldLnk)
+        if !FileExist(LNK)
+            try FileCreateShortcut(A_ScriptFullPath, LNK, A_ScriptDir)
+    }
+    hidden := A_DetectHiddenWindows
+    DetectHiddenWindows(true)
+    for hwnd in WinGetList("ahk_class AutoHotkey") {
+        if InStr(WinGetTitle(hwnd), "\Blender Touch Keys.ahk")
+            try PostMessage(0x0111, 65307, 0, , hwnd)   ; AutoHotkey's own "Exit" command
+    }
+    DetectHiddenWindows(hidden)
+}
+
 ToggleStartup(name, *) {
     if FileExist(LNK) {
         FileDelete(LNK)
@@ -809,10 +844,10 @@ Render() {
 
     ; title bar
     hdrBottom := y0 + hdr
-    title := (page = "settings") ? "Customize" : "Blender keys"
+    title := (page = "settings") ? "Customize" : "PencilDeck"
     Text(g, title, GetFont("Segoe UI Semibold", 13.5 * s), t.ink, x0 + pad + 2 * s, y0, pw, hdr, FMT_L)
     if (page != "settings") {
-        ; green: the Blender add-on is answering, red: it is not
+        ; green: PencilDeck in Blender is answering, red: it is not
         linkShown := LinkAlive()
         tw := MeasureW(g, title, GetFont("Segoe UI Semibold", 13.5 * s))
         Ellipse(g, linkShown ? 0xFF30D158 : 0xFFFF453A, x0 + pad + 2 * s + tw + 6 * s, y0 + hdr / 2 - 3 * s, 6 * s, 6 * s)
@@ -870,7 +905,7 @@ RenderTab() {
     StrokeRound(g, t.hi, 1, m + 1.5, m + 1.5, pw - 3, ph - 3, r - 1)
     StrokeRound(g, t.edge, 1, m + 0.5, m + 0.5, pw - 1, ph - 1, r)
     Text(g, Chr(0xE765), GetFont(ICON_FONT, 16 * s), t.ink, m + Round(10 * s), m, Round(26 * s), ph, FMT_C)
-    Text(g, "Keys", GetFont("Segoe UI Semibold", 13 * s), t.ink, m + Round(40 * s), m, pw, ph, FMT_L)
+    Text(g, "Deck", GetFont("Segoe UI Semibold", 13 * s), t.ink, m + Round(40 * s), m, pw, ph, FMT_L)
     WorkAreaAt(px + 20, py + 20, &wl, &wt, &wr, &wb)
     UpdateLayered(tabGui.Hwnd, sf.hdc, Max(wl, Min(px, wr - winW)), Max(wt, Min(py, wb - winH)), winW, winH)
     FreeSurface(sf)
