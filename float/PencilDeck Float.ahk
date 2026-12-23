@@ -1,5 +1,10 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+;@Ahk2Exe-SetName PencilDeck Float
+;@Ahk2Exe-SetDescription PencilDeck Float: a touch key panel for Blender
+;@Ahk2Exe-SetVersion 0.1.0
+;@Ahk2Exe-SetCopyright GPL-3.0-or-later
+;@Ahk2Exe-SetOrigFilename PencilDeck Float.exe
 Persistent
 CoordMode("Mouse", "Screen")
 
