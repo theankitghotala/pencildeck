@@ -5,6 +5,7 @@ All notable changes to PencilDeck. Versions follow MAJOR.MINOR.PATCH: a fix rais
 ## Unreleased
 
 ### Added
+- Set up for drawing: one button that gets you ready to draw. It opens a PencilDeck workspace (a full canvas with a timeline strip, copied the first time from Blender's own 2D Animation template) and finds or makes something to draw on. A new drawing stays in front of 3D objects and gets a camera if the scene has none. Then it switches to Draw mode, looks through the camera, and opens this panel with the tool bar, tool settings bar and brush shelf hidden. The button shows when you're not in Draw mode. In other workspaces, the Canvas section has a "Full-canvas workspace" button that does the same.
 - Brush, Colour and Layers buttons at the top of the panel (in Draw mode). Each opens a pop-up that closes when you tap outside it:
   - Brush: Blender's own brush picker, with every brush and a search.
   - Colour: Colour or Material switch, a colour wheel, two colours to swap, Mix, and palettes. In Material mode it lists the object's materials.
