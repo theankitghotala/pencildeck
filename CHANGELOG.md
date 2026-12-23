@@ -12,6 +12,7 @@ All notable changes to PencilDeck. Versions follow MAJOR.MINOR.PATCH: a fix rais
   - Canvas: Fit, Flip, Turn left or right, Pan and Zoom, and Clean screen (hides every bar but this panel).
   - Drawing options: Auto key, Draw behind, Join strokes, Multi-frame, Close gaps and Export MP4.
 - Export MP4 from the panel asks before it starts rendering.
+- Double-tap the canvas to finish a shape (Polyline, Line, Arc, Curve, Box, Circle), so no Enter key is needed. Blender's own polyline gestures in Sculpt mode finish the same way. The panel shows this tip while a shape tool is active.
 
 ### Changed
 - New name: PencilDeck (the project started as "Blender Touch Keys"). Starting point: the Touch Keys add-on 2.0.3 (now `extension/`) and its floating panel 2.2.4 (now `float/`).

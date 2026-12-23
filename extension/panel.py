@@ -189,6 +189,9 @@ class PENCILDECK_PT_main(_Tab, bpy.types.Panel):
                 grid.operator("pencildeck.tool", text=label, icon=_icon(*icons), depress=(kind == k.lower())).kind = k
             grid.operator("pencildeck.toolbar", text="Hide tools" if space.show_region_toolbar else "All tools",
                           icon=_icon('TOOL_SETTINGS')).auto_hide = True
+            tool = _active_tool(context)
+            if tool is not None and tool.idname in _SHAPE_TOOLS:
+                layout.label(text="Double-tap to finish the shape", icon=_icon('INFO'))
         else:
             layout.label(text="Switch to Draw mode for the tools", icon=_icon('INFO'))
 
@@ -229,7 +232,7 @@ class PENCILDECK_PT_brush(_Tab, bpy.types.Panel):
         col.prop(brush, size, text="Size", slider=True)
         col.prop(brush, "strength", text="Opacity" if lines else "Strength", slider=True)
         row = _big(layout).row(align=True)
-        if lines:
+        if kind == 'DRAW' and not shape:  # Steady smooths freehand lines; shapes are straight already
             row.prop(brush, "use_smooth_stroke", text="Steady", toggle=True)
         row.prop(brush, "use_pressure_size", text="Pressure", toggle=True)
 
