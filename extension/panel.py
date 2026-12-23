@@ -4,7 +4,7 @@
 
 import bpy
 
-from . import core
+from . import core, drawing_setup
 
 TOUCH = 1.6  # button height, sized for fingers and pens
 
@@ -195,7 +195,9 @@ class PENCILDECK_PT_main(_Tab, bpy.types.Panel):
             if tool is not None and tool.idname in _SHAPE_TOOLS:
                 layout.label(text="Double-tap to finish the shape", icon=_icon('INFO'))
         else:
-            layout.label(text="Switch to Draw mode for the tools", icon=_icon('INFO'))
+            # One tap: the PencilDeck workspace, something to draw on, Draw mode, camera view
+            _big(layout).operator("pencildeck.setup", text="Set up for drawing", icon=_icon('GREASEPENCIL'))
+            layout.label(text="Or switch to Draw mode for the tools", icon=_icon('INFO'))
 
         row = _big(layout).row(align=True)
         row.prop(space.overlay, "use_gpencil_onion_skin", text="Onion", icon=_icon('ONIONSKIN_ON'), toggle=True)
@@ -283,6 +285,8 @@ class PENCILDECK_PT_canvas(_Tab, bpy.types.Panel):
         clean = core._studio_on()
         col.operator("pencildeck.cmd", text="Clean screen", depress=clean,
                      icon=_icon('FULLSCREEN_EXIT' if clean else 'FULLSCREEN_ENTER')).name = "clean"
+        if context.workspace.name != drawing_setup.WORKSPACE:
+            col.operator("pencildeck.setup", text="Full-canvas workspace", icon=_icon('WORKSPACE', 'GREASEPENCIL'))
 
 
 class PENCILDECK_PT_options(_Tab, bpy.types.Panel):
