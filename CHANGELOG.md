@@ -21,6 +21,12 @@ All notable changes to PencilDeck. Versions follow MAJOR.MINOR.PATCH: a fix rais
 - Double-tap the canvas to finish a shape (Polyline, Line, Arc, Curve, Box, Circle), so no Enter key is needed. Blender's own polyline gestures in Sculpt mode finish the same way. The panel shows this tip while a shape tool is active.
 
 ### Changed
+- PencilDeck Float 0.1.0 is the floating panel that used to be called Blender Touch Keys 2.2.4:
+  - Its window, title bar and tray icon say PencilDeck Float, and the small tab says "Deck".
+  - Settings moved to %APPDATA%\PencilDeck\PencilDeck Float.ini.
+  - Its command folder is now %TEMP%\PencilDeck.
+  - The first time it starts, it takes over Blender Touch Keys' settings and "Start with Windows" shortcut, and closes the old panel.
+- PencilDeck listens for Float's keys (F13-F24) only while Float is open, and stops 5 seconds after it closes. Without Float, tooltips no longer show "Shortcut: F20".
 - New name: PencilDeck (the project started as "Blender Touch Keys"). Starting point: the Touch Keys add-on 2.0.3 (now `extension/`) and its floating panel 2.2.4 (now `float/`).
 - Operator names are now `pencildeck.*` (were `touchkeys.*`).
 - The mode menu opens clear of the sidebar and the tool bar too.

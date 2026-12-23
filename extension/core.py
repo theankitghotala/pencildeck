@@ -723,11 +723,11 @@ def _export_finish():
 
 # ---------------------------------------------------------------- link with the panel
 
-_CMD_DIR = os.path.join(tempfile.gettempdir(), "BlenderTouchKeys")
+_CMD_DIR = os.path.join(tempfile.gettempdir(), "PencilDeck")
 _CMD_FILE = os.path.join(_CMD_DIR, "cmd.txt")
 _CMD_WORK = os.path.join(_CMD_DIR, "cmd_work.txt")
-_PANEL_CLASS, _PANEL_TITLE = "AutoHotkeyGUI", "Blender Touch Keys"  # Float's window title, renamed in phase 4
-_link = {"sent": "", "sent_at": 0.0, "checked_at": 0.0, "hwnd": None, "blocked_since": 0.0}
+_PANEL_CLASS, _PANEL_TITLE = "AutoHotkeyGUI", "PencilDeck Float"  # Float's panel window
+_link = {"sent": "", "sent_at": 0.0, "checked_at": 0.0, "hwnd": None, "blocked_since": 0.0, "gone_since": 0.0}
 
 _COMMANDS = {
     "studio": _studio_toggle,
@@ -866,13 +866,19 @@ def _state_text():
     return ";".join(parts)
 
 
-def _send_state(text):
+def _float_window():
+    """PencilDeck Float's panel window, or None (always None outside Windows)."""
     if _user32 is None:
-        return False
+        return None
     hwnd = _link["hwnd"]
     if not hwnd or not _user32.IsWindow(hwnd):
-        hwnd = _user32.FindWindowW(_PANEL_CLASS, _PANEL_TITLE)
+        hwnd = _user32.FindWindowW(_PANEL_CLASS, _PANEL_TITLE) or None
         _link["hwnd"] = hwnd
+    return hwnd
+
+
+def _send_state(text):
+    hwnd = _float_window()
     if not hwnd:
         return False
     data = text.encode("utf-16-le")
@@ -885,6 +891,21 @@ def _send_state(text):
     return bool(ok)
 
 
+def _float_keys_follow(now):
+    """Float's F13-F24 keys exist only while Float is open, so nothing else shows them as shortcuts.
+    Removed 5 seconds after Float closes, so a restart of Float doesn't flicker them."""
+    if _float_window():
+        _link["gone_since"] = 0.0
+        if not addon_keymaps:
+            _float_keys_add()
+    elif addon_keymaps:
+        if not _link["gone_since"]:
+            _link["gone_since"] = now
+        elif now - _link["gone_since"] > 5.0:
+            _float_keys_remove()
+            _link["gone_since"] = 0.0
+
+
 def _link_tick():
     try:
         _release_mouse_for_panel()
@@ -895,6 +916,7 @@ def _link_tick():
         now = time.monotonic()
         if now - _link["checked_at"] >= 0.2:
             _link["checked_at"] = now
+            _float_keys_follow(now)
             text = _state_text()
             if text != _link["sent"] or now - _link["sent_at"] > 1.0:
                 if _send_state(text):
@@ -1279,8 +1301,14 @@ def register():
         lst = getattr(bpy.app.handlers, name)
         if globals()[fn] not in lst:
             lst.append(globals()[fn])
+    if bpy.context.window_manager.keyconfigs.addon is not None:
+        _finish_gesture_add()
+
+
+def _float_keys_add():
+    """The keys PencilDeck Float presses (F13-F24, some with Shift or Ctrl)."""
     kc = bpy.context.window_manager.keyconfigs.addon
-    if kc is None:
+    if kc is None or addon_keymaps:
         return
     km = kc.keymaps.new(name="Window", space_type='EMPTY', region_type='WINDOW')
 
@@ -1309,14 +1337,20 @@ def register():
     for step, mods in ((1, {}), (2, {"shift": True}), (3, {"ctrl": True})):
         add("pencildeck.new_frame", 'F23', step=step, copy=False, **mods)
         add("pencildeck.new_frame", 'F24', step=step, copy=True, **mods)
-    _finish_gesture_add()
+
+
+def _float_keys_remove():
+    for km, kmi in addon_keymaps:
+        try:
+            km.keymap_items.remove(kmi)
+        except (ReferenceError, RuntimeError):
+            pass
+    addon_keymaps.clear()
 
 
 def unregister():
     global _hint
-    for km, kmi in addon_keymaps:
-        km.keymap_items.remove(kmi)
-    addon_keymaps.clear()
+    _float_keys_remove()
     _finish_gesture_remove()
     if _hint is not None:
         bpy.types.SpaceView3D.draw_handler_remove(_hint, 'WINDOW')
