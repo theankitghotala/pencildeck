@@ -22,7 +22,7 @@ A touch-first panel for drawing and animating with Grease Pencil in Blender. Use
 
 | Folder | What it is |
 | --- | --- |
-| `extension/` | The Blender extension (Blender 5.2 or newer): `panel.py` is the PencilDeck tab in the sidebar and its pop-ups, `drawing_setup.py` the "Set up for drawing" button, `core.py` the actions shared with PencilDeck Float |
+| `extension/` | The Blender extension (Blender 5.2 or newer): `panel.py` is the PencilDeck tab in the sidebar and its pop-ups, `drawing_setup.py` the "Set up for drawing" button, `guide.py` the welcome card and quick guide, `core.py` the actions shared with PencilDeck Float |
 | `float/` | PencilDeck Float, the optional floating panel for Windows (AutoHotkey v2) |
 
 ## Privacy
