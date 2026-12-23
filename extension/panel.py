@@ -4,7 +4,7 @@
 
 import bpy
 
-from . import core, drawing_setup
+from . import core, drawing_setup, guide
 
 TOUCH = 1.6  # button height, sized for fingers and pens
 
@@ -155,10 +155,15 @@ class PENCILDECK_PT_main(_Tab, bpy.types.Panel):
     bl_label = "PencilDeck"
     bl_order = 0
 
+    def draw_header_preset(self, context):
+        self.layout.popover(panel="PENCILDECK_PT_guide", text="", icon=_icon('QUESTION'))  # quick guide
+
     def draw(self, context):
         layout = self.layout
         scene = context.scene
         space = context.space_data
+        if not guide.welcome_done():
+            guide.draw_welcome(layout)
 
         row = _big(layout).row(align=True)
         row.operator("ed.undo", text="Undo", icon=_icon('LOOP_BACK'))
